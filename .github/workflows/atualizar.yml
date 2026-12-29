@@ -1,0 +1,23 @@
+name: Atualizar dados do www
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: atualizar
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler o site de reservas
+        run: python3 gerar.py
+      - name: Gravar só se mudou
+        run: |
+          git diff --quiet dados.json && exit 0
+          git config user.name "atualizador"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Datas e preços do reservas" dados.json
+          git push
